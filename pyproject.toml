@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tokenthrift"
+version = "0.1.0"
+description = "OpenAI-compatible gateway that cuts LLM cost with routing, safe semantic caching and fallbacks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Harshita Phulwani" }]
+keywords = ["llmops", "semantic-cache", "model-routing", "llm-gateway"]
+dependencies = []
+
+[project.scripts]
+tokenthrift = "tokenthrift.cli:main"
+
+[project.urls]
+Repository = "https://github.com/harshita-phulwani/tokenthrift"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tokenthrift = ["data/*", "web/*"]
