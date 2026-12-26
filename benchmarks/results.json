@@ -1,0 +1,36 @@
+{
+  "requests": 24000,
+  "setups": {
+    "always large": {
+      "good_answers": 0.9577,
+      "cost_per_1000_good_answers": 2.7842,
+      "answered_from_cache": 0.0,
+      "wrong_question_answers": 0
+    },
+    "always small": {
+      "good_answers": 0.7588,
+      "cost_per_1000_good_answers": 0.1406,
+      "answered_from_cache": 0.0,
+      "wrong_question_answers": 0
+    },
+    "routing": {
+      "good_answers": 0.9066,
+      "cost_per_1000_good_answers": 1.6215,
+      "answered_from_cache": 0.0,
+      "wrong_question_answers": 0
+    },
+    "routing + cache": {
+      "good_answers": 0.9083,
+      "cost_per_1000_good_answers": 1.5786,
+      "answered_from_cache": 0.242,
+      "wrong_question_answers": 0
+    },
+    "routing + cache without guards": {
+      "good_answers": 0.5694,
+      "cost_per_1000_good_answers": 0.0519,
+      "answered_from_cache": 0.6378,
+      "wrong_question_answers": 9998
+    }
+  },
+  "saving_vs_always_large": 0.433
+}
