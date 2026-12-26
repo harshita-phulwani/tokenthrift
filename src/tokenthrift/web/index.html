@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tokenthrift</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--sky:#4fb3e8;--track:light-dark(#e3eef5,#1b3148);--hot:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{background:var(--sky);color:#10223a;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{margin:0;font:600 clamp(32px,5vw,52px)/1.05 Outfit,system-ui,sans-serif;max-width:28ch}
+header p{margin:12px 0 0;font-size:17px}
+main{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px}
+.row{display:grid;grid-template-columns:minmax(90px,180px) minmax(0,1fr) 64px;gap:12px;align-items:center;margin:10px 0}
+.bar{height:18px;border-radius:0 4px 4px 0;background:var(--sky);min-width:2px}.bar.hot{background:var(--hot)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}.track{background:var(--track);border-radius:0 4px 4px 0}
+</style>
+<header><h1 id="title">Waiting for the first request</h1><p id="sub">Point an OpenAI client at this address, with /v1 at the end.</p></header>
+<main><h2>Where answers came from</h2><div id="rows"></div><p id="note"></p></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const row=(name,n,top,hot)=>{const r=document.createElement('div');r.className='row';const l=document.createElement('span'),t=document.createElement('div'),b=document.createElement('div'),v=document.createElement('b');
+  l.textContent=name;t.className='track';b.className='bar'+(hot?' hot':'');b.style.width=100*n/top+'%';v.textContent=n;t.append(b);r.append(l,t,v);return r};
+const load=async()=>{
+  try{
+    const s=await(await fetch('/stats')).json();
+    if(!s.requests)return;
+    const saved=s.saved||0,cost=s.cost||0;
+    $('title').textContent=saved+cost>0?`${Math.round(100*saved/(saved+cost))}% saved against always using the largest model`:`${s.requests} requests, ${s.reused} answered without a model`;
+    $('sub').textContent=saved+cost>0?`Spent $${cost.toFixed(4)}, saved $${saved.toFixed(4)} on ${s.requests} requests.`:'Set prices in the config to see money saved.';
+    const rows=[['Exact repeat',s.exact||0,1],['Similar question',s.similar||0,1],['Shared in flight',s.shared||0,1],...Object.entries(s).filter(([k])=>k.startsWith('backend:')).map(([k,v])=>[k.slice(8),v,0])];
+    const top=Math.max(1,...rows.map(r=>r[1]));
+    $('rows').replaceChildren(...rows.map(r=>row(r[0],r[1],top,r[2])));
+    $('note').textContent=`${s.escalated||0} escalated to a stronger model, ${s.errors||0} backend errors.`+(s.breakers_open.length?` Paused: ${s.breakers_open.join(', ')}.`:'');
+  }catch{$('sub').textContent='The gateway is not answering.'}
+};
+load();setInterval(load,2000);
+}
+</script>
+</html>
